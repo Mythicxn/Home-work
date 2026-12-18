@@ -278,6 +278,44 @@ pre{background:var(--bg);padding:12px;border-radius:12px;overflow-x:auto;font-si
 
 @media(max-width:720px){#app{grid-template-columns:1fr}aside{position:static;max-height:none}header{padding:12px 16px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+@media(max-width:720px){
+  #app>aside{position:sticky;top:8px;z-index:60;max-height:none;overflow:visible}
+  #app>aside .card{padding:8px}
+  #app>aside .mobile-nav-toggle{display:flex;align-items:center;gap:12px;width:100%;min-height:48px;padding:10px 14px;text-align:left;background:rgba(255,255,255,.08);color:#fff}
+  #app>aside .mobile-nav-toggle b{flex:1;min-width:0;text-align:right;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  #app>aside .mobile-nav-toggle span:last-child{transition:transform .15s}
+  #app>aside.mobile-nav-open .mobile-nav-toggle span:last-child{transform:rotate(180deg)}
+  #app>aside .side-links{display:none;max-height:min(60vh,480px);overflow-y:auto;overscroll-behavior:contain;margin-top:8px}
+  #app>aside.mobile-nav-open .side-links{display:block}
+}
+@media(max-width:480px){header{gap:8px;padding:10px 12px}header h1{min-width:0;gap:8px;font-size:1.05rem}.logo{width:38px;height:38px}#who{min-width:0;gap:6px;font-size:.78rem}#who>span{max-width:82px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#who button{padding:7px 10px;white-space:nowrap}}
+.mobile-nav-toggle{display:none}
+#main.admin-mode{gap:14px}
+#main.admin-mode>.card{margin-bottom:0}
+#main.admin-mode>.row.sp{align-items:center;margin:0 2px}
+#main.admin-mode .card>h2:first-child{margin-top:0}
+#main.admin-mode .card>h3:first-child{padding-bottom:8px;border-bottom:1px solid color-mix(in srgb,var(--pr) 14%,var(--bd))}
+#main.admin-mode .tw{margin-top:10px}
+#app.admin-mode>aside .card{padding:12px}
+#app.admin-mode>aside .adm-h{padding-left:10px}
+.admin-dashboard{display:grid;gap:14px}
+.admin-welcome{padding:24px 26px}
+.admin-kicker{display:block;color:var(--prt);font-size:.72rem;font-weight:800;letter-spacing:.12em;text-transform:uppercase}
+.admin-welcome h2{margin:4px 0}
+.admin-welcome>.mu{margin-top:4px}
+.admin-notices{display:grid;gap:8px;margin-top:12px}
+.admin-section-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:10px}
+.admin-section-head h3{margin:2px 0 0;font:700 1.15rem var(--hf)}
+.admin-metrics{margin:0}
+.admin-workgrid{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:14px}
+.admin-panel{min-width:0}
+.admin-panel .chips{margin-bottom:0}
+.admin-quick-add{display:flex;flex-wrap:wrap;gap:8px}
+.admin-recent-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 0;border-top:1px solid var(--bd)}
+.admin-recent-row:first-of-type{border-top:0}
+.admin-recent-row>div{min-width:0}
+.admin-recent-row button{flex:none}
+@media(max-width:720px){.admin-workgrid{grid-template-columns:1fr}.admin-welcome{padding:20px}.admin-section-head{align-items:flex-start}}
 
 /* chat */
 #cbtn{position:fixed;right:18px;bottom:18px;z-index:800;width:56px;height:56px;border-radius:50%;padding:0;display:grid;place-items:center;box-shadow:0 8px 24px rgba(10,12,50,.35)}
@@ -585,7 +623,7 @@ const IMG_LIMIT = 900000;
 function imgBytes(text) { return tokensOf(text).reduce((n, id) => n + ((S.quiz.imgs[ikey(id)] || "").length), 0); }
 
 /* ===================== TRẠNG THÁI ===================== */
-const S = { user: null, admin: false, sub: null, view: "home", quiz: null, qs: [], A: {}, subjects: [], quizzes: [], results: [], onlyWrong: false, started: false, seeded: false, live: [], liveErr: "", pwlog: [], pwlogErr: "", pwlogReady: false, profiles: [], profilesReady: false, profilesErr: "", pwFilter: "has", ai: null, aiCache: {}, aiBusy: {}, groups: [], groupsReady: false, groupsErr: "" };
+const S = { user: null, admin: false, sub: null, view: "home", mobileNavOpen: false, quiz: null, qs: [], A: {}, subjects: [], quizzes: [], results: [], onlyWrong: false, started: false, seeded: false, live: [], liveErr: "", pwlog: [], pwlogErr: "", pwlogReady: false, profiles: [], profilesReady: false, profilesErr: "", pwFilter: "has", ai: null, aiCache: {}, aiBusy: {}, groups: [], groupsReady: false, groupsErr: "" };
 
 const pkey = n => norm(n).replace(/\s+/g, "_");
 async function pwHash(name, pw) {
@@ -1307,6 +1345,7 @@ function audHtml(q, tr) {
 /* ===================== GIAO DIỆN ===================== */
 function go(v) {
   audStop();
+  S.mobileNavOpen = false;
   S.view = v; renderSide(); renderMain(); window.scrollTo(0, 0); maybeNotice();
 }
 /* ===================== THÔNG BÁO KHI HỌC SINH VÀO ===================== */
@@ -1581,18 +1620,34 @@ function renderStudentHome() {
 const sideBtn = (v, label, badge) => `<button class="s ${S.view === v ? "on" : ""}" onclick="go('${v}')"><span>${label}</span>${badge !== "" && badge != null ? `<small>${badge}</small>` : ""}</button>`;
 function renderSide() {
   const inSub = ["list", "take", "edit", "review"].includes(S.view);
+  const activeSub = S.subjects.find(s => s.id === S.sub);
+  const currentNav = inSub && activeSub ? activeSub.name : ({
+    home: S.admin ? "Tổng quan" : "Trang chủ",
+    groups: "Nhóm học sinh", stats: "Thống kê", live: "Ai đang làm bài",
+    pwlog: "Nhật ký mật khẩu", filechk: "Chấm bài từ file",
+    aiset: "Cài đặt AI", settings: S.admin ? "Cài đặt chung" : "Cài đặt"
+  }[S.view] || "Chọn môn");
   const subs = S.subjects.length ? S.subjects.map(s => `<button class="s ${S.sub === s.id && inSub ? "on" : ""}" onclick="openSub('${s.id}')"><span>${esc(s.name)}</span><small>${visQuizzes().filter(q => q.subject === s.id).length}</small></button>`).join("") : `<p class="mu" style="padding:6px 12px">Chưa có môn học.</p>`;
   let adm;
   if (S.admin) {
     const nu = pwUnseen().length, nf = pwFlagged().length;
-    adm = `<hr><div class="adm-h">Quản lý</div>` + sideBtn("groups", "Nhóm học sinh", S.groups.length) +
+    adm = `<hr><div class="adm-h">Quản lý lớp</div>` + sideBtn("groups", "Nhóm học sinh", S.groups.length) +
       `<button class="s" onclick="addSub()"><span>+ Thêm môn học</span></button>` +
       `<div class="adm-h">Theo dõi</div>` + sideBtn("stats", "Thống kê") + sideBtn("live", "Ai đang làm bài", liveActive().length) +
       sideBtn("pwlog", "Nhật ký mật khẩu", nu ? `<b class="tag-no">${nu} mới</b>` : (nf ? `<b class="tag-no">${nf} nghi vấn</b>` : "")) +
-      sideBtn("filechk", "Chấm bài từ file") + `<div class="adm-h">Cài đặt</div>` + sideBtn("aiset", "Cài đặt AI", aiReady() ? "bật" : "tắt") + sideBtn("settings", "Cài đặt chung");
+      `<div class="adm-h">Công cụ</div>` + sideBtn("filechk", "Chấm bài từ file") +
+      `<div class="adm-h">Cài đặt</div>` + sideBtn("aiset", "Cài đặt AI", aiReady() ? "bật" : "tắt") + sideBtn("settings", "Cài đặt chung");
   } else adm = `<hr>` + sideBtn("filechk", "Chấm bài từ file") + sideBtn("settings", "Cài đặt");
-  $("side").innerHTML = `<div class="card">` + sideBtn("home", S.admin ? "Tổng quan" : "Trang chủ") + `<hr>` + subs + adm + `</div>`;
+  const subjectNav = (S.admin ? `<div class="adm-h">Nội dung học tập</div>` : "") + subs;
+  $("side").innerHTML = `<div class="card"><button type="button" class="mobile-nav-toggle" aria-expanded="${S.mobileNavOpen}" aria-controls="side-links" onclick="toggleMobileNav()"><span>Menu</span><b>${esc(currentNav)}</b><span aria-hidden="true">⌄</span></button><div id="side-links" class="side-links">` + sideBtn("home", S.admin ? "Tổng quan" : "Trang chủ") + `<hr>` + subjectNav + adm + `</div></div>`;
+  $("side").classList.toggle("mobile-nav-open", S.mobileNavOpen);
   refreshHome();
+}
+function toggleMobileNav() {
+  S.mobileNavOpen = !S.mobileNavOpen;
+  const side = $("side"), toggle = side.querySelector(".mobile-nav-toggle");
+  side.classList.toggle("mobile-nav-open", S.mobileNavOpen);
+  toggle.setAttribute("aria-expanded", String(S.mobileNavOpen));
 }
 
 /* ===================== TỔNG QUAN CHO QUẢN TRỊ ===================== */
@@ -1606,15 +1661,33 @@ function renderAdminHome() {
   const tile = (n, lab, v) => v ? `<button class="tile" onclick="go('${v}')"><b>${n}</b><span>${lab}</span></button>` : `<div class="tile"><b>${n}</b><span>${lab}</span></div>`;
   const subj = id => (S.subjects.find(s => s.id === id) || {}).name || "";
   const recent = S.quizzes.slice().sort((a, b) => (b.time || 0) - (a.time || 0)).slice(0, 5);
-  return `<div class="card home-hero admin-hero"><h2>Chào ${esc(S.user)} </h2><p class="mu">Tổng quan quản trị lớp 11B02.</p>${al.join("")}
-    <div class="tiles">${tile(S.subjects.length, "môn học")}${tile(S.quizzes.length, "bài")}${tile(RS.length, "lượt làm bài", "stats")}${tile(act, "đang làm bài", "live")}${tile(S.groups.length, "nhóm học sinh", "groups")}${tile(S.profiles.length + "/" + STUDENTS.length, "HS đã có mật khẩu", "pwlog")}</div>
-    <b>Thêm bài mới vào môn</b><div class="chips" style="margin-top:8px">${S.subjects.map(s => `<button class="chip" onclick="quickAdd('${s.id}')">+ ${esc(s.name)}</button>`).join("") || `<span class="mu">Chưa có môn học.</span>`}</div></div>
-    <div class="card home-panel"><b>Bài đăng gần đây</b>${recent.length ? recent.map(q => { const n = RS.filter(r => r.quizId === q.id).length; return `<div class="row sp" style="padding:8px 0;border-top:1px solid var(--bd);margin-top:8px"><div><b>${esc(q.title)}</b>${grpBadge(q)} <small class="mu">· ${esc(subj(q.subject))} · ${n} lượt làm</small></div><button class="g" onclick="S.sub='${q.subject}';editQuiz('${q.id}')">Sửa</button></div>`; }).join("") : `<p class="mu">Chưa có bài nào. Chọn một môn ở trên để thêm bài đầu tiên.</p>`}</div>`;
+  return `<div class="admin-dashboard">
+    <section class="card home-hero admin-hero admin-welcome">
+      <span class="admin-kicker">Quản trị lớp 11B02</span><h2>Chào ${esc(S.user)}</h2><p class="mu">Tổng quan hoạt động và lối tắt quản lý lớp.</p>
+      ${al.length ? `<div class="admin-notices">${al.join("")}</div>` : ""}
+    </section>
+    <section class="card admin-panel">
+      <div class="admin-section-head"><div><span class="admin-kicker">TỔNG QUAN</span><h3>Hoạt động lớp</h3></div><button class="g" onclick="go('stats')">Xem thống kê</button></div>
+      <div class="tiles admin-metrics">${tile(S.subjects.length, "môn học")}${tile(S.quizzes.length, "bài")}${tile(RS.length, "lượt làm bài", "stats")}${tile(act, "đang làm bài", "live")}${tile(S.groups.length, "nhóm học sinh", "groups")}${tile(S.profiles.length + "/" + STUDENTS.length, "HS đã có mật khẩu", "pwlog")}</div>
+    </section>
+    <div class="admin-workgrid">
+      <section class="card admin-panel">
+        <div class="admin-section-head"><div><span class="admin-kicker">NỘI DUNG</span><h3>Tạo bài mới</h3></div></div>
+        <p class="mu">Chọn môn học để bắt đầu soạn bài.</p>
+        <div class="admin-quick-add">${S.subjects.map(s => `<button class="chip" onclick="quickAdd('${s.id}')">+ ${esc(s.name)}</button>`).join("") || `<button class="g" onclick="addSub()">+ Thêm môn học</button>`}</div>
+      </section>
+      <section class="card admin-panel">
+        <div class="admin-section-head"><div><span class="admin-kicker">MỚI CẬP NHẬT</span><h3>Bài đăng gần đây</h3></div></div>
+        ${recent.length ? recent.map(q => { const n = RS.filter(r => r.quizId === q.id).length; return `<div class="admin-recent-row"><div><b>${esc(q.title)}</b>${grpBadge(q)}<div class="mu">${esc(subj(q.subject))} · ${n} lượt làm</div></div><button class="g" onclick="S.sub='${q.subject}';editQuiz('${q.id}')">Sửa</button></div>`; }).join("") : `<p class="mu">Chưa có bài nào. Tạo bài mới ở mục bên cạnh.</p>`}
+      </section>
+    </div>
+  </div>`;
 }
 document.addEventListener("click", e => document.querySelectorAll("details.more[open]").forEach(d => { if (!d.contains(e.target)) d.open = false; }));
 
 function renderMain() {
   const m = $("main"); m.onchange = null; m.oninput = null;
+  m.classList.toggle("admin-mode", S.admin);
   $("board").hidden = S.view !== "home";
   if (S.view === "home" && S.admin) {
     m.innerHTML = renderAdminHome();
