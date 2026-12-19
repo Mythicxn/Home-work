@@ -385,6 +385,43 @@ body:has(#cpanel.on) #cbtn{opacity:0;pointer-events:none;transform:scale(.8)}
 .fcdrop{display:flex;flex-direction:column;align-items:center;gap:6px;padding:34px 18px;border:2px dashed color-mix(in srgb,var(--pr) 45%,var(--bd));border-radius:18px;background:color-mix(in srgb,var(--pr) 5%,var(--card));cursor:pointer;text-align:center;transition:border-color .15s,background .15s}
 .fcdrop:hover{border-color:var(--moon);background:color-mix(in srgb,var(--moon) 10%,var(--card))}
 .fcdrop b{font-family:var(--hf);color:var(--prt);font-size:1.05rem}
+
+/* Giao diện vũ trụ tím cho website chính */
+:root{--bg:#10132f;--card:#1a1e43;--tx:#f2f2ff;--mu:#a9aed0;--pr:#7777f5;--prt:#a593ff;--ok:#55d5a5;--okb:#123a30;--no:#ff8796;--nob:#47202c;--bd:#303663;--night:#070920;color-scheme:dark}
+:root[data-theme="light"]{--bg:#e8ecf6;--card:#fff;--tx:#141941;--mu:#626892;--pr:#3d42c9;--prt:#3d42c9;--ok:#12805c;--okb:#dcf5ea;--no:#d23a45;--nob:#fde8ea;--bd:#d6dbec;--night:#10133a;color-scheme:light}
+header{position:relative;padding:14px clamp(16px,3vw,40px);background:var(--stars),linear-gradient(100deg,#0e1137,#1f2478);box-shadow:0 6px 24px rgba(13,13,55,.16)}
+header h1 .logo{box-shadow:0 0 0 2px var(--moon),0 6px 20px rgba(244,191,79,.24)}
+body:has(#app:not([hidden])){min-height:100vh;background:var(--stars),radial-gradient(ellipse at 82% 8%,rgba(111,64,218,.18),transparent 34%),radial-gradient(ellipse at 8% 70%,rgba(69,63,170,.12),transparent 40%),var(--bg);background-attachment:fixed}
+#app{grid-template-columns:252px minmax(0,1fr);gap:20px;max-width:1440px;margin:24px auto;padding:0 clamp(12px,2.4vw,28px);align-items:start;border:1px solid rgba(180,155,255,.14);border-radius:24px;background:rgba(16,19,47,.48);box-shadow:0 22px 70px rgba(8,7,32,.22)}
+#app>aside{position:sticky;top:16px;max-height:calc(100vh - 32px);overflow:auto;border-radius:22px;scrollbar-width:thin}
+#app>aside .card{min-height:calc(100vh - 32px);padding:18px 14px;border:1px solid rgba(180,155,255,.22);border-radius:22px;background:linear-gradient(160deg,rgba(31,28,77,.96),rgba(15,17,48,.97));box-shadow:0 18px 40px rgba(10,9,40,.18),inset 0 1px 0 rgba(255,255,255,.06);color:#e9ebff}
+#app>div{min-width:0}
+#main{min-width:0;padding:4px 0 24px}
+#main .card:not(.next-hero),#board.card{border-color:color-mix(in srgb,var(--prt) 18%,var(--bd));border-radius:20px;background:color-mix(in srgb,var(--card) 90%,transparent);box-shadow:0 12px 32px rgba(8,7,32,.16),inset 0 1px 0 rgba(255,255,255,.04);backdrop-filter:blur(14px) saturate(125%);-webkit-backdrop-filter:blur(14px) saturate(125%)}
+#main .card:not(.next-hero):hover{border-color:color-mix(in srgb,var(--pr) 38%,var(--bd));box-shadow:0 14px 36px rgba(8,7,32,.22),inset 0 1px 0 rgba(255,255,255,.05)}
+#app>aside button.s{border-radius:12px;color:#dfe2ff}
+#app>aside button.s.on{background:linear-gradient(100deg,rgba(135,103,245,.25),rgba(255,255,255,.08));color:#fff;box-shadow:inset 3px 0 0 var(--moon),inset 0 0 0 1px rgba(177,148,255,.13)}
+#app>aside button.s:hover{background:rgba(164,136,255,.14)}
+#app>aside .adm-h{color:#b7a4f5}
+#app>aside .mu{color:#a9aee0}
+#main .home-hero{background:linear-gradient(125deg,rgba(91,62,167,.18),transparent 54%),color-mix(in srgb,var(--card) 90%,transparent)}
+#main .stat-strip{border-color:var(--bd);background:var(--card)}
+#main .stat-strip>div{border-color:var(--bd)}
+#main .tile,#main .scard{background:linear-gradient(145deg,color-mix(in srgb,var(--pr) 12%,var(--card)),color-mix(in srgb,var(--card) 96%,transparent))}
+#main .scard b{color:var(--tx)}
+#main .chips .chip{color:var(--tx)}
+#main .chips .chip.on{color:#fff}
+#cbtn{background:linear-gradient(135deg,#7777f5,#8d72ef);box-shadow:0 10px 28px rgba(93,78,221,.4)}
+#cpanel{background:linear-gradient(180deg,#1a1e43,#10132f 55%);border-color:#303663}
+@media(max-width:900px){#app{grid-template-columns:210px minmax(0,1fr);gap:14px;padding:0 14px}}
+@media(max-width:720px){
+  #app{grid-template-columns:minmax(0,1fr);gap:12px;margin:14px auto;padding:0 12px;border:0;border-radius:0;background:transparent;box-shadow:none}
+  #app>aside{position:sticky;top:8px;max-height:none;overflow:visible}
+  #app>aside .card{min-height:0;padding:8px;border-radius:18px}
+  #main{padding:0 0 24px}
+  #main .card:not(.next-hero),#board.card{border-radius:17px}
+}
+@media(max-width:480px){header{padding:10px 12px}}
 </style>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
